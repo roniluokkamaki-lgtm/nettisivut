@@ -449,6 +449,16 @@ def build_exhibition_images(exhibitions: list[dict]) -> None:
 
 # -------------------------------------------------------------- localisation
 
+def size_text(p: dict, L: dict, sep: str = "×") -> str:
+    """Height × width, e.g. 40,5×31 cm in Finnish; empty when the size is unknown."""
+    if not (p["width_cm"] and p["height_cm"]):
+        return ""
+    def cm(v):
+        s = f"{v:g}"
+        return s.replace(".", ",") if L["code"] == "fi" else s
+    return f"{cm(p['height_cm'])}{sep}{cm(p['width_cm'])} cm"
+
+
 def localise(p: dict, L: dict) -> dict:
     """One painting as it appears in a given language.
 
@@ -461,7 +471,7 @@ def localise(p: dict, L: dict) -> dict:
     description = (p["description_fi"] or p["description"]) if fi else p["description"]
 
     # real Unicode, not HTML entities, so autoescaping leaves it alone
-    size = f"{p['height_cm']}×{p['width_cm']} cm" if p["width_cm"] and p["height_cm"] else ""
+    size = size_text(p, L)
     meta = " · ".join(b for b in (str(p["year"]) if p["year"] else "", technique, size) if b)
 
     tags = split_tags((p["public_tags_fi"] or p["public_tags"]) if fi else p["public_tags"])
@@ -613,7 +623,7 @@ def mailto_for(p: dict, L: dict) -> str:
     bits = [b for b in (
         str(p["year"]) if p["year"] else "",
         p["technique"],
-        f"{p['height_cm']}x{p['width_cm']} cm" if p["width_cm"] and p["height_cm"] else "",
+        size_text(p, L, "x"),
     ) if b]
     detail = f" ({', '.join(bits)})" if bits else ""
     body = L["mail_body"].format(title=p["title"], detail=detail)

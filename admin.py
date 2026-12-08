@@ -87,6 +87,12 @@ def form_float(name):
         raise ValueError(f"{name.replace('_', ' ')} must be a number")
 
 
+def form_cm(name):
+    """A size in centimetres: whole numbers stay whole, halves like 40,5 are kept."""
+    v = form_float(name)
+    return int(v) if v is not None and v.is_integer() else v
+
+
 def save_upload(file_storage, slug: str) -> str | None:
     """Store an uploaded photo in originals/ under a name based on the slug."""
     if not file_storage or not file_storage.filename:
@@ -235,7 +241,7 @@ def save_work(wid):
         if month and not (1 <= month <= 12):
             raise ValueError("month must be between 1 and 12")
 
-        width, height = form_int("width_cm"), form_int("height_cm")
+        width, height = form_cm("width_cm"), form_cm("height_cm")
         if bool(width) != bool(height):
             raise ValueError("give both height and width, or neither")
 
